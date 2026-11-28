@@ -498,6 +498,7 @@ function saveCart() {
 document.addEventListener('DOMContentLoaded', () => {
   renderProducts();
   setupEventListeners();
+  initializeTheme();
   updateFooterYear();
   updateCartUI();
 });
@@ -537,6 +538,11 @@ function renderProducts() {
     filtered.sort((a, b) => b.title.localeCompare(a.title));
   } else if (sortValue === 'cat') {
     filtered.sort((a, b) => a.category.localeCompare(b.category));
+  }
+
+  const resultCount = document.getElementById('catalog-result-count');
+  if (resultCount) {
+    resultCount.textContent = `${filtered.length} of ${products.length} items shown`;
   }
 
   if (filtered.length === 0) {
@@ -728,6 +734,7 @@ function addToCart(productId) {
   }
 
   saveCart();
+  showCartToast(`${product.title} added to cart`);
 }
 
 function removeFromCart(productId) {
@@ -855,4 +862,109 @@ function updateFooterYear() {
   if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
   }
+}
+
+// --- Version 2 interface enhancements ---
+function showCartToast(message) {
+  let toast = document.getElementById('cart-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'cart-toast';
+    toast.className = 'cart-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toast);
+  }
+
+  toast.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${sanitizeHTML(message)}</span>`;
+  toast.classList.add('show');
+  window.clearTimeout(showCartToast.timer);
+  showCartToast.timer = window.setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+function initializeTheme() {
+  let savedTheme = null;
+  try {
+    savedTheme = localStorage.getItem('gm_fashion_theme');
+  } catch (e) {}
+
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const theme = savedTheme || (prefersDark ? 'dark' : 'light');
+  applyTheme(theme);
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
+  const next = current === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try {
+    localStorage.setItem('gm_fashion_theme', next);
+  } catch (e) {}
+}
+
+function toggleFasioChat() {
+  const windowEl = document.getElementById('fasio-chat-window');
+  if (!windowEl) return;
+  windowEl.classList.toggle('active');
+}
+
+function appendFasioMessage(message, fromUser) {
+  const messages = document.getElementById('fasio-messages');
+  if (!messages) return;
+
+  const wrapper = document.createElement('div');
+  wrapper.className = `fasio-msg ${fromUser ? 'fasio-user-msg' : 'fasio-bot-msg'}`;
+  wrapper.innerHTML = fromUser
+    ? `<div class="fasio-msg-bubble"><p>${sanitizeHTML(message)}</p></div>`
+    : `<div class="fasio-msg-avatar">⚡</div><div class="fasio-msg-bubble"><p>${sanitizeHTML(message)}</p></div>`;
+  messages.appendChild(wrapper);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function getFasioReply(message) {
+  const text = message.toLowerCase();
+  if (text.includes('location') || text.includes('where')) {
+    return 'We are opposite Migingo/KCB in Nandi Hills Town. We serve customers across Kenya.';
+  }
+  if (text.includes('hour') || text.includes('open')) {
+    return 'We are open every day from 8:00 AM to 9:00 PM.';
+  }
+  if (text.includes('wholesale') || text.includes('bulk')) {
+    return 'Yes, we offer wholesale and reseller pricing. Tell us the product and quantity you need.';
+  }
+  if (text.includes('shoe') || text.includes('sneaker')) {
+    filterGalleryCategory('shoes');
+    return 'I opened our shoes and sneakers collection for you.';
+  }
+  if (text.includes('jacket') || text.includes('coat') || text.includes('winter')) {
+    filterGalleryCategory('clothes');
+    return 'I opened our clothing and outerwear collection for you.';
+  }
+  if (text.includes('whatsapp') || text.includes('contact') || text.includes('phone')) {
+    return 'Call or WhatsApp us on 0793788938. We are happy to help.';
+  }
+  return 'Thanks for your message! For stock, sizing and exact prices, please WhatsApp 0793788938 and our team will confirm quickly.';
+}
+
+function sendFasioMessage(event) {
+  event.preventDefault();
+  const input = document.getElementById('fasio-input');
+  if (!input) return;
+  const message = input.value.trim();
+  if (!message) return;
+
+  appendFasioMessage(message, true);
+  input.value = '';
+  window.setTimeout(() => appendFasioMessage(getFasioReply(message), false), 350);
+}
+
+function handleFasioChip(message) {
+  appendFasioMessage(message, true);
+  window.setTimeout(() => appendFasioMessage(getFasioReply(message), false), 350);
 }
