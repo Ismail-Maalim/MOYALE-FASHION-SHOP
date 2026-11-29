@@ -494,12 +494,181 @@ function saveCart() {
   } catch (e) { }
 }
 
+// --- Theme Preference ---
+function setupThemeControl() {
+  const themeSelect = document.getElementById('theme-select');
+  const themeIcon = document.getElementById('theme-icon');
+  const themeColorMeta = document.getElementById('theme-color-meta');
+  if (!themeSelect || !themeIcon) return;
+
+  const systemPreference = window.matchMedia('(prefers-color-scheme: dark)');
+  let savedPreference = 'system';
+  try {
+    const storedPreference = localStorage.getItem('gm_theme_preference');
+    if (['system', 'light', 'dark'].includes(storedPreference)) {
+      savedPreference = storedPreference;
+    }
+  } catch (error) {
+    console.warn('Unable to read the saved theme preference.', error);
+  }
+  themeSelect.value = savedPreference;
+
+  const applyTheme = () => {
+    const isDark = themeSelect.value === 'dark' ||
+      (themeSelect.value === 'system' && systemPreference.matches);
+    const effectiveTheme = isDark ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', effectiveTheme);
+    document.documentElement.style.colorScheme = effectiveTheme;
+    themeIcon.className = `fa-solid ${themeSelect.value === 'system' ? 'fa-circle-half-stroke' : isDark ? 'fa-moon' : 'fa-sun'}`;
+    if (themeColorMeta) themeColorMeta.content = isDark ? '#0f172a' : '#ffffff';
+  };
+
+  themeSelect.addEventListener('change', () => {
+    try {
+      localStorage.setItem('gm_theme_preference', themeSelect.value);
+    } catch (error) {
+      console.warn('Unable to save the theme preference.', error);
+    }
+    applyTheme();
+  });
+
+  const handleSystemThemeChange = () => {
+    if (themeSelect.value === 'system') applyTheme();
+  };
+  if (typeof systemPreference.addEventListener === 'function') {
+    systemPreference.addEventListener('change', handleSystemThemeChange);
+  } else {
+    systemPreference.addListener(handleSystemThemeChange);
+  }
+  applyTheme();
+}
+
+// --- Fasio Customer Assistant ---
+function toggleFasioChat() {
+  const chatWindow = document.getElementById('fasio-chat-window');
+  const trigger = document.getElementById('fasio-trigger-btn');
+  if (!chatWindow || !trigger) return;
+
+  const isOpen = !chatWindow.classList.contains('active');
+  chatWindow.classList.toggle('active', isOpen);
+  chatWindow.setAttribute('aria-hidden', String(!isOpen));
+  chatWindow.inert = !isOpen;
+  trigger.setAttribute('aria-expanded', String(isOpen));
+  trigger.setAttribute('aria-label', isOpen ? 'Close Fasio AI Assistant' : 'Open Fasio AI Assistant');
+  if (isOpen) {
+    document.getElementById('fasio-input')?.focus();
+  } else {
+    trigger.focus();
+  }
+}
+
+function appendFasioMessage(message, sender, action) {
+  const messages = document.getElementById('fasio-messages');
+  if (!messages) return;
+
+  const messageElement = document.createElement('div');
+  messageElement.className = `fasio-msg ${sender === 'user' ? 'fasio-user-msg' : 'fasio-bot-msg'}`;
+  const avatar = document.createElement('div');
+  avatar.className = 'fasio-msg-avatar';
+  avatar.setAttribute('aria-hidden', 'true');
+  avatar.textContent = sender === 'user' ? '🙂' : '⚡';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'fasio-msg-bubble';
+  const text = document.createElement('p');
+  text.textContent = message;
+  bubble.appendChild(text);
+
+  if (action) {
+    const link = document.createElement('a');
+    link.className = 'fasio-contact-link';
+    link.href = action.href;
+    link.textContent = action.label;
+    if (action.href.startsWith('https://')) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    bubble.appendChild(link);
+  }
+
+  messageElement.append(avatar, bubble);
+  messages.appendChild(messageElement);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function getFasioResponse(message) {
+  const query = message.toLowerCase();
+  if (/\b(location|address|located|where)\b/.test(query)) {
+    return { text: 'Our shop is opposite Migingo/KCB in Nandi Hills Town, Kenya.', action: { href: '#contact', label: 'View contact details' } };
+  }
+  if (/\b(hours|hour|open|opening|close|closing)\b/.test(query)) {
+    return { text: 'We are open daily from 8:00 AM to 9:00 PM.' };
+  }
+  if (/\b(wholesale|bulk|retail|minimum order)\b/.test(query)) {
+    return { text: 'We serve both wholesale and retail customers. Contact us for current bulk pricing and availability.', action: { href: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hello, I would like to ask about wholesale and bulk pricing.')}`, label: 'Ask about wholesale on WhatsApp' } };
+  }
+  if (/\b(whatsapp|phone|call|contact|number)\b/.test(query)) {
+    return { text: 'Call or WhatsApp us on 0793788938.', action: { href: `https://wa.me/${WHATSAPP_NUMBER}`, label: 'Chat on WhatsApp' } };
+  }
+
+  const productTerms = ['shoe', 'sneaker', 'footwear', 'jacket', 'coat', 'bag', 'dress', 'shirt', 'mattress'];
+  const terms = productTerms.filter(term => query.includes(term));
+  if (terms.length) {
+    const matches = products
+      .filter(product => terms.some(term => `${product.title} ${product.category} ${product.subCat} ${product.description}`.toLowerCase().includes(term)))
+      .slice(0, 4);
+    if (matches.length) {
+      return {
+        text: `Here are some catalog matches: ${matches.map(product => product.title).join(', ')}. Please contact us to confirm current stock and prices.`,
+        action: { href: '#products', label: 'Browse the catalog' }
+      };
+    }
+    return { text: 'I could not find a matching item in the current catalog. Contact us and we can help check availability.', action: { href: `https://wa.me/${WHATSAPP_NUMBER}`, label: 'Ask us on WhatsApp' } };
+  }
+
+  return {
+    text: 'I can help with our location, opening hours, wholesale orders, or products such as shoes, jackets, and bags. For prices or anything else, message our team.',
+    action: { href: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, label: 'Continue on WhatsApp' }
+  };
+}
+
+function handleFasioQuery(message) {
+  const normalizedMessage = message.trim().slice(0, 250);
+  if (!normalizedMessage) return;
+  appendFasioMessage(normalizedMessage, 'user');
+  const response = getFasioResponse(normalizedMessage);
+  appendFasioMessage(response.text, 'bot', response.action);
+}
+
+function handleFasioChip(message) {
+  handleFasioQuery(message);
+}
+
+function sendFasioMessage(event) {
+  event.preventDefault();
+  const input = document.getElementById('fasio-input');
+  if (!input) return;
+  const message = input.value.trim();
+  if (!message) return;
+  input.value = '';
+  handleFasioQuery(message);
+  input.focus();
+}
+
 // --- DOM Initialization ---
 document.addEventListener('DOMContentLoaded', () => {
+  setupThemeControl();
   renderProducts();
   setupEventListeners();
   updateFooterYear();
   updateCartUI();
+
+  document.addEventListener('keydown', event => {
+    const chatWindow = document.getElementById('fasio-chat-window');
+    if (event.key === 'Escape' && chatWindow?.classList.contains('active')) {
+      toggleFasioChat();
+    }
+  });
 });
 
 // --- 4. Render Products Grid with Sorting & Filtering ---
@@ -586,21 +755,37 @@ function renderProducts() {
 
 // --- 5. Event Listeners Setup ---
 function setupEventListeners() {
-  const mobileToggle = document.getElementById('mobile-toggle');
+  const menuToggle = document.getElementById('nav-toggle');
   const navMenu = document.getElementById('nav-menu');
 
-  if (mobileToggle && navMenu) {
-    mobileToggle.addEventListener('click', () => {
-      navMenu.classList.toggle('mobile-open');
-      const isOpen = navMenu.classList.contains('mobile-open');
-      mobileToggle.innerHTML = isOpen ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+  if (menuToggle && navMenu) {
+    const setMenuOpen = (isOpen) => {
+      navMenu.classList.toggle('menu-open', isOpen);
+      navMenu.setAttribute('aria-hidden', String(!isOpen));
+      navMenu.inert = !isOpen;
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+      menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+    };
+
+    menuToggle.addEventListener('click', () => {
+      setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true');
     });
 
     navMenu.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        navMenu.classList.remove('mobile-open');
-        mobileToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
-      });
+      link.addEventListener('click', () => setMenuOpen(false));
+    });
+
+    document.addEventListener('click', event => {
+      if (!navMenu.contains(event.target) && !menuToggle.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false);
+        menuToggle.focus();
+      }
     });
   }
 
