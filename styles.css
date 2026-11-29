@@ -340,8 +340,9 @@ ul { list-style: none; }
   color: var(--primary-blue);
 }
 
-/* Theme Switcher Toggle Button */
+/* Theme Preference Selector */
 .btn-theme-toggle {
+  position: relative;
   background: var(--primary-blue-soft);
   color: var(--primary-blue);
   border: 1px solid var(--neutral-border);
@@ -354,6 +355,20 @@ ul { list-style: none; }
   align-items: center;
   justify-content: center;
   transition: var(--transition-fast);
+}
+
+.theme-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.theme-control:focus-within {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
 }
 
 .btn-theme-toggle:hover {
@@ -396,7 +411,11 @@ ul { list-style: none; }
 }
 
 .header-actions button:focus-visible,
-.header-whatsapp:focus-visible {
+.header-whatsapp:focus-visible,
+.fasio-close-btn:focus-visible,
+.fasio-trigger-btn:focus-visible,
+.fasio-chip:focus-visible,
+.fasio-send-btn:focus-visible {
   outline: 3px solid #f59e0b;
   outline-offset: 3px;
 }
@@ -1305,6 +1324,18 @@ ul { list-style: none; }
   align-items: center;
   justify-content: center;
   cursor: pointer;
+}
+
+.fasio-contact-link {
+  display: inline-flex;
+  margin-top: 0.45rem;
+  color: var(--primary-blue);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+[data-theme="dark"] .fasio-contact-link {
+  color: #93c5fd;
 }
 
 /* --- About Us Company Styling --- */

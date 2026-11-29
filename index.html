@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <meta name="theme-color" content="#052352">
+  <meta name="theme-color" content="#ffffff" id="theme-color-meta">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -75,18 +75,25 @@
 
       <!-- Theme, cart, navigation menu, and primary contact action -->
       <div class="header-actions">
-        <button class="btn btn-theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Light and Dark Theme">
-          <i class="fa-solid fa-moon" id="theme-icon"></i>
-        </button>
+        <div class="btn-theme-toggle theme-control">
+          <i class="fa-solid fa-circle-half-stroke" id="theme-icon" aria-hidden="true"></i>
+          <select class="theme-select" id="theme-select" aria-label="Color theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </div>
 
         <button class="btn btn-cart-toggle" id="cart-toggle-btn" onclick="toggleCartDrawer()" aria-label="View Shopping Cart">
           <i class="fa-solid fa-cart-shopping"></i>
           <span class="cart-count-badge" id="cart-badge">0</span>
         </button>
 
+        <a href="https://wa.me/254793788938?text=Hello%20Garissa%20and%20Moyale%20Fashion%20Ltd%2C%20I%20saw%20your%20website%20and%20would%20like%20to%20make%20an%20inquiry." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp header-whatsapp" aria-label="Chat with us on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <span>WhatsApp</span></a>
+
         <div class="header-menu">
           <button class="btn header-menu-toggle" id="nav-toggle" type="button" aria-label="Open navigation menu" aria-controls="nav-menu" aria-expanded="false">
-            <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
           </button>
           <nav class="nav-menu" id="nav-menu" aria-label="Main navigation" aria-hidden="true" inert>
             <a href="#hero" class="nav-link"><i class="fa-solid fa-house" aria-hidden="true"></i> Home</a>
@@ -101,8 +108,6 @@
             </div>
           </nav>
         </div>
-
-        <a href="https://wa.me/254793788938?text=Hello%20Garissa%20and%20Moyale%20Fashion%20Ltd%2C%20I%20saw%20your%20website%20and%20would%20like%20to%20make%20an%20inquiry." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp header-whatsapp" aria-label="Chat with us on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <span>WhatsApp</span></a>
       </div>
     </div>
   </header>
@@ -558,14 +563,14 @@
   <!-- AI Smart Customer Assistant Chatbot: FASIO -->
   <div class="fasio-widget-wrapper">
     <!-- Floating Trigger Button -->
-    <button class="fasio-trigger-btn" id="fasio-trigger-btn" onclick="toggleFasioChat()" aria-label="Open Fasio AI Assistant">
+    <button class="fasio-trigger-btn" id="fasio-trigger-btn" onclick="toggleFasioChat()" aria-label="Open Fasio AI Assistant" aria-expanded="false" aria-controls="fasio-chat-window">
       <div class="fasio-avatar-icon">⚡</div>
       <span class="fasio-btn-label">Chat with Fasio</span>
       <span class="fasio-online-dot"></span>
     </button>
 
     <!-- Fasio Chat Drawer Window -->
-    <div class="fasio-chat-window" id="fasio-chat-window" role="dialog" aria-modal="true" aria-labelledby="fasio-title">
+    <div class="fasio-chat-window" id="fasio-chat-window" role="dialog" aria-modal="false" aria-hidden="true" inert aria-labelledby="fasio-title">
       <div class="fasio-header">
         <div class="fasio-header-info">
           <div class="fasio-avatar">⚡</div>
@@ -578,7 +583,7 @@
       </div>
 
       <!-- Messages Container -->
-      <div class="fasio-body" id="fasio-messages">
+      <div class="fasio-body" id="fasio-messages" role="log" aria-live="polite" aria-relevant="additions">
         <!-- Initial Welcome Message -->
         <div class="fasio-msg fasio-bot-msg">
           <div class="fasio-msg-avatar">⚡</div>
