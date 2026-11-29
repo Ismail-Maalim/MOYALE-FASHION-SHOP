@@ -586,21 +586,37 @@ function renderProducts() {
 
 // --- 5. Event Listeners Setup ---
 function setupEventListeners() {
-  const mobileToggle = document.getElementById('mobile-toggle');
+  const menuToggle = document.getElementById('nav-toggle');
   const navMenu = document.getElementById('nav-menu');
 
-  if (mobileToggle && navMenu) {
-    mobileToggle.addEventListener('click', () => {
-      navMenu.classList.toggle('mobile-open');
-      const isOpen = navMenu.classList.contains('mobile-open');
-      mobileToggle.innerHTML = isOpen ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+  if (menuToggle && navMenu) {
+    const setMenuOpen = (isOpen) => {
+      navMenu.classList.toggle('menu-open', isOpen);
+      navMenu.setAttribute('aria-hidden', String(!isOpen));
+      navMenu.inert = !isOpen;
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+      menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+    };
+
+    menuToggle.addEventListener('click', () => {
+      setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true');
     });
 
     navMenu.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        navMenu.classList.remove('mobile-open');
-        mobileToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
-      });
+      link.addEventListener('click', () => setMenuOpen(false));
+    });
+
+    document.addEventListener('click', event => {
+      if (!navMenu.contains(event.target) && !menuToggle.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false);
+        menuToggle.focus();
+      }
     });
   }
 

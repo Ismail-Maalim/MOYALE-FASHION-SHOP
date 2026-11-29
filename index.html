@@ -60,17 +60,6 @@
 </head>
 <body>
 
-  <!-- Top Announcement Bar -->
-  <div class="announcement-bar">
-    <div class="container announcement-content">
-      <span class="announcement-badge"><i class="fa-solid fa-store"></i> Wholesale & Retail</span>
-      <p class="announcement-text"><i class="fa-solid fa-clock"></i> Open 8:00 AM - 9:00 PM Daily &bull; Opposite Migingo/KCB, Nandi Hills Town &bull; Call/WhatsApp: <a href="tel:0793788938" class="announcement-link"><i class="fa-solid fa-phone"></i> 0793788938</a></p>
-      <div class="announcement-social">
-        <a href="https://wa.me/254793788938?text=Hello%20Garissa%20and%20Moyale%20Fashion%20Ltd%2C%20I%20want%20to%20inquire%20about%20your%20products." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Us" class="top-wa-btn"><i class="fa-brands fa-whatsapp"></i> Chat Now</a>
-      </div>
-    </div>
-  </div>
-
   <!-- Navigation Bar -->
   <header class="site-header">
     <div class="container header-container">
@@ -84,33 +73,36 @@
         </div>
       </a>
 
-      <!-- Desktop Nav Menu -->
-      <nav class="nav-menu" id="nav-menu" aria-label="Main Navigation">
-        <a href="#hero" class="nav-link active"><i class="fa-solid fa-house"></i> Home</a>
-        <a href="#categories" class="nav-link"><i class="fa-solid fa-layer-group"></i> Categories</a>
-        <a href="#products" class="nav-link"><i class="fa-solid fa-shirt"></i> Catalog</a>
-        <a href="#about" class="nav-link"><i class="fa-solid fa-building"></i> About Us</a>
-        <a href="#contact" class="nav-link"><i class="fa-solid fa-location-dot"></i> Contact Us</a>
-      </nav>
-
-      <!-- Header Action Buttons, Cart Toggle & Light/Dark Theme Switcher -->
+      <!-- Theme, cart, navigation menu, and primary contact action -->
       <div class="header-actions">
-        <!-- Theme Toggle Button -->
         <button class="btn btn-theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Light and Dark Theme">
           <i class="fa-solid fa-moon" id="theme-icon"></i>
         </button>
 
-        <!-- Cart Toggle Button -->
         <button class="btn btn-cart-toggle" id="cart-toggle-btn" onclick="toggleCartDrawer()" aria-label="View Shopping Cart">
           <i class="fa-solid fa-cart-shopping"></i>
           <span class="cart-count-badge" id="cart-badge">0</span>
         </button>
 
-        <a href="tel:0793788938" class="btn btn-call"><i class="fa-solid fa-phone"></i> <span>0793788938</span></a>
-        <a href="https://wa.me/254793788938?text=Hello%20Garissa%20and%20Moyale%20Fashion%20Ltd%2C%20I%20saw%20your%20website%20and%20would%20like%20to%20make%20an%20inquiry." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp"><i class="fa-brands fa-whatsapp"></i> <span>WhatsApp</span></a>
-        <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">
-          <i class="fa-solid fa-bars"></i>
-        </button>
+        <div class="header-menu">
+          <button class="btn header-menu-toggle" id="nav-toggle" type="button" aria-label="Open navigation menu" aria-controls="nav-menu" aria-expanded="false">
+            <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+          </button>
+          <nav class="nav-menu" id="nav-menu" aria-label="Main navigation" aria-hidden="true" inert>
+            <a href="#hero" class="nav-link"><i class="fa-solid fa-house" aria-hidden="true"></i> Home</a>
+            <a href="#categories" class="nav-link"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Categories</a>
+            <a href="#products" class="nav-link"><i class="fa-solid fa-shirt" aria-hidden="true"></i> Catalog</a>
+            <a href="#about" class="nav-link"><i class="fa-solid fa-building" aria-hidden="true"></i> About Us</a>
+            <a href="#contact" class="nav-link"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Contact Us</a>
+            <div class="nav-menu-details">
+              <a href="tel:0793788938" class="nav-link"><i class="fa-solid fa-phone" aria-hidden="true"></i> 0793788938</a>
+              <p><i class="fa-solid fa-clock" aria-hidden="true"></i> Open 8:00 AM - 9:00 PM daily</p>
+              <p><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Opposite Migingo/KCB, Nandi Hills Town</p>
+            </div>
+          </nav>
+        </div>
+
+        <a href="https://wa.me/254793788938?text=Hello%20Garissa%20and%20Moyale%20Fashion%20Ltd%2C%20I%20saw%20your%20website%20and%20would%20like%20to%20make%20an%20inquiry." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp header-whatsapp" aria-label="Chat with us on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <span>WhatsApp</span></a>
       </div>
     </div>
   </header>
